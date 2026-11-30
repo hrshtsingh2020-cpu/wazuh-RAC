@@ -49,11 +49,11 @@ jobs:
 
       - name: Deploy Rules and Active Response to Wazuh Manager
         run: |
-          sudo /bin/cp rules/local_rules.xml /var/ossec/etc/rules/local_rules.xml
+          sudo /bin/cp "$GITHUB_WORKSPACE/rules/local_rules.xml" /var/ossec/etc/rules/local_rules.xml
           sudo /bin/chown root:wazuh /var/ossec/etc/rules/local_rules.xml
           sudo /bin/chmod 660 /var/ossec/etc/rules/local_rules.xml
 
-          sudo /bin/cp active-response/c2_responder.py /var/ossec/active-response/bin/c2_responder.py
+          sudo /bin/cp "$GITHUB_WORKSPACE/active-response/c2_responder.py" /var/ossec/active-response/bin/c2_responder.py
           sudo /bin/chown root:wazuh /var/ossec/active-response/bin/c2_responder.py
           sudo /bin/chmod 750 /var/ossec/active-response/bin/c2_responder.py
 
