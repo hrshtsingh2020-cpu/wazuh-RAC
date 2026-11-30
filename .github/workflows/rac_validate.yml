@@ -1,10 +1,10 @@
-name: Wazuh Rules-as-Code (RaC) CI Validation
+name: Wazuh Rules-as-Code (RaC) CI/CD
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [ main ]
   pull_request:
-    branches: [ main, master ]
+    branches: [ main ]
 
 jobs:
   validate-rac:
@@ -38,3 +38,24 @@ jobs:
         run: |
           python3 -m py_compile active-response/c2_responder.py
           echo "Python active-response script syntax check passed."
+
+  deploy-wazuh:
+    needs: validate-rac
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: self-hosted
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Deploy Rules and Active Response to Wazuh Manager
+        run: |
+          sudo /bin/cp rules/local_rules.xml /var/ossec/etc/rules/local_rules.xml
+          sudo /bin/chown root:wazuh /var/ossec/etc/rules/local_rules.xml
+          sudo /bin/chmod 660 /var/ossec/etc/rules/local_rules.xml
+
+          sudo /bin/cp active-response/c2_responder.py /var/ossec/active-response/bin/c2_responder.py
+          sudo /bin/chown root:wazuh /var/ossec/active-response/bin/c2_responder.py
+          sudo /bin/chmod 750 /var/ossec/active-response/bin/c2_responder.py
+
+          sudo /bin/systemctl restart wazuh-manager
+          echo "Deployed RaC artifacts and restarted wazuh-manager."
