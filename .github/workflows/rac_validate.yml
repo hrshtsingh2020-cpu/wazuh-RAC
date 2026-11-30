@@ -1,40 +1,40 @@
 name: Wazuh Rules-as-Code (RaC) CI Validation
 
 on:
-push:
-branches: [ main, master ]
-pull_request:
-branches: [ main, master ]
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
 
 jobs:
-validate-rac:
-runs-on: ubuntu-latest
-steps:
-  - name: Checkout Repository
-    uses: actions/checkout@v4
+  validate-rac:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
 
-  - name: Install XML Linter
-    run: sudo apt-get update && sudo apt-get install -y libxml2-utils
+      - name: Install XML Linter
+        run: sudo apt-get update && sudo apt-get install -y libxml2-utils
 
-  - name: Validate Wazuh Custom Rules XML Syntax
-    run: |
-      xmllint --noout rules/local_rules.xml
-      echo "XML syntax validation passed."
+      - name: Validate Wazuh Custom Rules XML Syntax
+        run: |
+          xmllint --noout rules/local_rules.xml
+          echo "XML syntax validation passed."
 
-  - name: Enforce Custom Rule ID Range (100000-120000)
-    run: |
-      python3 -c '
-      import xml.etree.ElementTree as ET, sys
-      tree = ET.parse("rules/local_rules.xml")
-      for rule in tree.findall(".//rule"):
-          rid = int(rule.attrib["id"])
-          if not (100000 <= rid <= 120000):
-              print(f"ERROR: Rule ID {rid} outside allowed range 100000-120000")
-              sys.exit(1)
-          print(f"Verified Rule ID {rid}: OK")
-      '
+      - name: Enforce Custom Rule ID Range (100000-120000)
+        run: |
+          python3 - << 'PY'
+          import xml.etree.ElementTree as ET, sys
+          tree = ET.parse("rules/local_rules.xml")
+          for rule in tree.findall(".//rule"):
+              rid = int(rule.attrib["id"])
+              if not (100000 <= rid <= 120000):
+                  print(f"ERROR: Rule ID {rid} outside allowed range 100000-120000")
+                  sys.exit(1)
+              print(f"Verified Rule ID {rid}: OK")
+          PY
 
-  - name: Validate Active Response Python Script
-    run: |
-      python3 -m py_compile active-response/c2_responder.py
-      echo "Python active-response script syntax check passed."
+      - name: Validate Active Response Python Script
+        run: |
+          python3 -m py_compile active-response/c2_responder.py
+          echo "Python active-response script syntax check passed."
