@@ -1,18 +1,9 @@
-# Enterprise Rules-as-Code (RaC) & Dynamic Active Response Framework
+# Wazuh Rules-as-Code (RaC) & Automated C2 Active Response
 
-This repository provides a fully automated **DevSecOps pipeline** for Wazuh SIEM. It solves the exact problem of manual script modification: **adding, modifying, or creating new detection rules in GitHub instantly syncs them, validates syntax, updates active response scripts, and reloads the Wazuh server without any manual SSH configuration.**
+**Author:** Harshit Singh (`230BTCSE216`) — Sushant University
 
-## Architecture & Workflow
-1. **Universal Dynamic Responder (`c2_responder.py`)**: 
-   - Deployed once to `/var/ossec/active-response/bin/`.
-   - Automatically parses incoming JSON alerts, inspects PIDs and destination IPs, and dynamically executes termination (`kill -9` / `taskkill`) or network blocking (`iptables`) based purely on alert metadata. **You never need to edit the python script when writing new rules.**
-2. **Rules-as-Code (RaC) CI/CD (`deploy_rules.yml`)**:
-   - Every `git push` to `main` triggers GitHub Actions.
-   - Files are securely synced via SSH/SCP.
-   - Syntax validation (`wazuh-analysisd -t`) runs automatically to prevent broken XML from crashing the SIEM manager.
-   - Wazuh Manager restarts seamlessly with the new threat detection rules active.
-
-## Setup Instructions
-1. Push this repository to GitHub.
-2. Configure GitHub Secrets (`HOST`, `USERNAME`, `SSH_KEY`) under **Settings > Secrets and variables > Actions**.
-3. Add any new rule (`.xml`) in `rules/` and push! It deploys immediately.
+## Repository Structure
+- `rules/local_rules.xml` — Custom Sysmon detection rules (`100001` MITRE `T1033`, `100002` MITRE `T1059.001`)
+- `active-response/c2_responder.py` — Automated PID extraction and remote Windows process termination over SSH
+- `evidence/` — Captured active response and alert proof logs
+- `.github/workflows/rac_validate.yml` — Automated CI pipeline validating XML syntax, rule ID ranges, and Python syntax
